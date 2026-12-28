@@ -1,42 +1,18 @@
-# AI OFFICE — 3D AI Company (Prototype)
+# AI OFFICE — Cloudflare Workers edition
 
-A browser-based 3D office with an interactive workspace, five visible staff agents, task assignment, status monitoring, agent inspector, and a Node.js backend.
+3D AI company office with five agents, task orchestration, polling updates, and persistent task state via Durable Objects.
 
-## Run it
+## Deployment
+Uses Cloudflare Workers, Workers AI binding `AI` with `@cf/google/gemma-4-26b-a4b-it`, and a SQLite-backed Durable Object `OfficeState`. Frontend is embedded in `worker.mjs` for direct deployment.
 
-1. Install Node.js 18.17 or newer.
-2. Extract this folder.
-3. Double-click `start.bat` on Windows, or run:
+Workers AI has a free daily allocation of 10,000 Neurons account-wide. Requests beyond that allocation require a paid Workers plan. This project uses Cloudflare Workers AI, not Muse API.
 
-   ```bash
-   node server.js
-   ```
+## Local development
+`npm install`, then `npm run dev` or `npm run deploy`.
 
-4. Open `http://localhost:4173`.
+## API
+- GET /api/state
+- POST /api/tasks
+- POST /api/chat
 
-The 3D library (Three.js) and Google Fonts are loaded from CDNs, so the first run needs an internet connection.
-
-## Demo mode and real AI mode
-
-- Without an API key, the app runs in **DEMO MODE**. You can explore the 3D office, submit sample tasks, watch assignments and state changes, and inspect the flow. Outputs are explicitly marked as simulated; they are not AI-generated work.
-- To enable model-backed planning and employee responses, make a local copy of `.env.example` named `.env`, then add the provider API key to `OPENAI_API_KEY`. Keep `.env` private and never upload it to GitHub. The server reads it and calls the OpenAI Responses API. `OPENAI_MODEL` can be changed to a model available to the API project.
-- API use may incur separate charges under the API provider account. A parent/guardian should manage any account, credentials, and billing.
-
-## What is real in this prototype
-
-- The office scene is rendered in Three.js, with orbit/zoom controls and clickable employee characters.
-- The Node server maintains in-memory tasks, employee statuses and a live Server-Sent Events feed.
-- With a configured API key, NOVA asks the model to create a work plan; the assigned agents each generate a text result using their role instructions.
-
-## Current limitations
-
-- Tasks and activity logs are stored in server memory and reset when the server restarts.
-- AI agents currently produce text-based plans and deliverables. They do not browse the web, execute code, edit files, deploy websites, or control external apps yet. Those capabilities require explicit tool integrations and permission controls.
-- The 3D employees use generated procedural geometry and animations, not final rigged character models. The room and UI are the first visual pass and can be refined in later iterations.
-- This prototype is local-first and has no user authentication or multi-user hosting configuration.
-
-## Main files
-
-- `index.html` — 3D office, UI and browser logic.
-- `server.js` — local API, live event stream, task orchestrator and optional Responses API integration.
-- `.env.example` — template for server-only environment values.
+Task records persist in Durable Object storage. Agents produce AI-generated text deliverables; they do not yet browse, execute arbitrary code, edit files, or control external apps.
